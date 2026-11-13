@@ -1,0 +1,17 @@
+// Make a simple, text-based mini golf game where the ball moves forward or backward along a straight line.
+
+//The player chooses a direction and shot power. The program updates the ball’s position and counts one shot. Keep playing until the ball lands exactly at the cup, then move to the next hole. Add up all shots at the end.
+
+//Use one putter and three holes:
+//Hole type	What happens when you shoot
+//Normal	Ball moves the distance you chose.
+//Ramp	Ball moves less because it’s going uphill.
+//Water	Landing in a certain area sends the ball back to its previous position.
+
+
+//Your classes:
+//- Hole: stores ball position, cup position, and shot count.
+//- NormalHole, RampHole, WaterHole: inherit from Hole and each handle takeShot() differently.
+//That’s your inheritance and polymorphism: all three are holes, but the same shot behaves differently on each. The game calls the virtual takeShot() through a Hole pointer.
+
+//Use whole numbers for positions and power. Skip graphics, angles, multiplayer, and realistic physics for the first version.
