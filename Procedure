@@ -1,57 +1,61 @@
+A text-based mini golf game played on a straight line. Each turn, the player picks a direction (forward or backward) and a shot power. The ball moves, and the shot counts. A hole ends when the ball lands exactly on the cup. After three holes, the game prints the total number of shots.
+
+Built for the CS 103 Portfolio Project to practice inheritance and polymorphism.
+
 Files
 File	Contains
 Hole.h / Hole.cpp	Base class
 NormalHole.h / .cpp	Full-distance shots
-RampHole.h / .cpp	Shortened shots
-WaterHole.h / .cpp	Water hazard with reset
+RampHole.h / .cpp	Shortened shots (uphill)
+WaterHole.h / .cpp	Water hazard that resets the ball
 main.cpp	Game loop, input, total score
-
-Keeping them all in one .cpp file is also fine for a project this size. Separate files just look cleaner on a portfolio.
-
 Classes
-
 Hole (base)
-
-Protected data: ballPos, cupPos, length, shots, name
-Constructor: takes name, length, ball start and cup position, and sets shots to 0
+Protected data: ballPos, cupPos, shots
+Constructor: takes the ball's start position and the cup position, and sets shots to 0
 bool isInCup(): is the ball exactly on the cup?
 int getShots()
-void display(): prints the line with the ball and the cup on it
-virtual void takeShot(int direction, int power): direction is +1 (forward) or -1 (backward). You can make it pure virtual (= 0) since every hole defines its own
-virtual void describe(): prints the hole's rule (optional, but it helps the demo)
+void print(): prints the ball and cup positions
+virtual void takeShot(int direction, int power) = 0: direction is +1 (forward) or -1 (backward). Pure virtual, so each hole type defines its own.
 virtual ~Hole()
-Helper that keeps the ball between 0 and length (protected, non-virtual), so all three derived classes can share it
+NormalHole (inherits from Hole)
 
-NormalHole: moves direction * power, keeps the ball in bounds, adds 1 to shots.
+Moves the ball direction * power. Adds 1 to shots.
 
-RampHole: same, but the distance is reduced first. Pick one rule, for example power - 2 with a minimum of 1.
+RampHole (inherits from Hole)
 
-WaterHole: has extra members waterStart and waterEnd, and its constructor takes them. On each shot it saves the position, moves the ball, keeps it in bounds, sends it back to the saved spot if it landed in the water, and adds 1 to shots.
+Going uphill, so the ball moves less: distance is power - 1, with a minimum of 1. Adds 1 to shots.
 
-Hole settings to start with
+WaterHole (inherits from Hole)
 
-Small numbers make testing fast:
+Extra members waterStart and waterEnd, passed to the constructor. Each shot saves the current position and moves the ball. If the ball lands in the water, it goes back to the saved position. Adds 1 to shots either way.
 
-Hole 1, Normal: length 10, ball at 0, cup at 7
-Hole 2, Ramp: length 12, ball at 0, cup at 9
-Hole 3, Water: length 15, ball at 0, cup at 12, water from 5 to 8
-Game flow in main
-Create a vector<Hole*> holding the three holes (made with new).
-For each hole: print its name and rule, then loop until isInCup(). Each time through: display, ask for direction (f/b), ask for power, validate both, call holes[i]->takeShot(...).
+Inheritance and polymorphism
+Inheritance: NormalHole, RampHole, and WaterHole all inherit from Hole. They share the ball position, cup position, shot counter, isInCup(), getShots(), and print().
+Polymorphism: takeShot() is virtual in Hole and overridden in each derived class. main stores the holes in a Hole* array and calls holes[i]->takeShot(...). The same call behaves differently depending on the hole type.
+Hole settings
+Hole	Type	Ball start	Cup	Water
+1	Normal	0	7	none
+2	Ramp	0	9	none
+3	Water	0	12	5 to 8
+Game flow (main)
+Create a Hole* array holding the three holes (made with new).
+For each hole, loop until isInCup(): print the positions, ask for a direction (f/b) and a power, then call holes[i]->takeShot(...).
 When the ball is in the cup, print that hole's shots and add them to the total.
-Print a scorecard and the total.
+Print the total score.
 delete each hole.
-Procedure
+Build and run
+g++ main.cpp Hole.cpp NormalHole.cpp RampHole.cpp WaterHole.cpp -o golf
+./golf
+Build order
 
-Test each step before moving to the next one.
+Test each step before moving on.
 
-Hole + NormalHole only. In main, make one NormalHole directly (no vector yet) and play it. Check: a normal shot, overshooting and coming back, and going past either end.
-Input validation. Typing letters for the power shouldn't break the loop. Power should be 1 or more.
-RampHole. Play it alone and check the ball moves less and you can still sink it.
-WaterHole. Land in the water, just before it, and just past it. The shot should count every time.
-Vector of Hole* and the full 3-hole loop with a total. This is the step where the polymorphism shows.
-Polish: scorecard formatting and comments.
-Stretch, only if you have time: par per hole, score relative to par, or a replay option.
+Hole + NormalHole, with main playing one hole
+RampHole
+WaterHole
+Three-hole loop with a total score
+Testing and comments
 Splitting the work
 Person A: Hole, NormalHole, main
 Person B: RampHole, WaterHole
